@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardZon - Cartes Cadeaux -50%</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #eaeded; }
+    .amazon-dark { background-color: #131921; }
+    .amazon-sub { background-color: #232f3e; }
+    .amazon-yellow { background-color: #ffd814; }
+    .amazon-yellow:hover { background-color: #f7ca00; }
+    .amazon-orange { background-color: #ffa41c; }
+    .amazon-orange:hover { background-color: #fa8900; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-gray-900">
+
+  <!-- Bannière Vente Flash -50% -->
+  <div class="bg-red-600 text-white text-center py-2 px-4 text-sm font-bold tracking-wide sticky top-0 z-50 shadow">
+    🔥 VENTE FLASH EXCEPTIONNELLE : -50% IMMÉDIAT SUR TOUTES LES 110 CARTES CADEAUX ! 🔥
+  </div>
+
+  <!-- Header Amazon Style -->
+  <header class="amazon-dark text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
+      <a href="#" onclick="resetFilters()" class="text-2xl font-bold tracking-tight flex items-center">
+        Card<span class="text-amber-400">Zon</span>
+        <span class="text-xs bg-red-600 text-white px-1.5 py-0.5 rounded ml-1.5 font-bold">-50%</span>
+      </a>
+    </div>
+
+    <!-- Barre de recherche -->
+    <div class="flex-1 max-w-2xl flex rounded overflow-hidden bg-white text-black">
+      <select id="catSelect" onchange="filterCards()" class="bg-gray-100 text-xs px-2 py-2 border-r border-gray-300 outline-none cursor-pointer">
+        <option value="all">Toutes</option>
+        <option value="E-commerce">E-commerce</option>
+        <option value="Gaming">Gaming</option>
+        <option value="Streaming">Streaming</option>
+        <option value="Mode & Beauté">Mode & Beauté</option>
+        <option value="Livraison & Transport">Livraison & Transport</option>
+        <option value="Tech & Apps">Tech & Apps</option>
+        <option value="Maison & Loisirs">Maison & Loisirs</option>
+      </select>
+      <input type="text" id="searchInput" oninput="filterCards()" placeholder="Rechercher une marque (Amazon, PSN, Netflix, Uber...)" class="flex-1 px-3 py-2 text-sm outline-none">
+      <button onclick="filterCards()" class="bg-amber-400 hover:bg-amber-500 px-4 text-gray-900">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+
+    <!-- Actions droite -->
+    <div class="flex items-center gap-5 text-sm">
+      <button onclick="openCodesModal()" class="hover:underline flex items-center gap-1.5">
+        <i class="fa-solid fa-ticket text-amber-400"></i>
+        <span class="hidden sm:inline">Mes commandes</span>
+      </button>
+      <button onclick="toggleCart()" class="relative flex items-center gap-1.5 font-bold hover:text-amber-400 transition">
+        <i class="fa-solid fa-cart-shopping text-2xl"></i>
+        <span id="cartCount" class="absolute -top-2 left-3 bg-amber-400 text-black text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">0</span>
+        <span class="hidden sm:inline mt-2">Panier</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sous-navigation catégories -->
+  <nav class="amazon-sub text-white px-4 py-2 flex items-center gap-4 overflow-x-auto hide-scroll text-xs font-medium whitespace-nowrap">
+    <button onclick="selectCategory('all')" class="hover:text-amber-400">Toutes les cartes (110)</button>
+    <button onclick="selectCategory('E-commerce')" class="hover:text-amber-400">E-commerce</button>
+    <button onclick="selectCategory('Gaming')" class="hover:text-amber-400">Gaming</button>
+    <button onclick="selectCategory('Streaming')" class="hover:text-amber-400">Streaming</button>
+    <button onclick="selectCategory('Mode & Beauté')" class="hover:text-amber-400">Mode & Beauté</button>
+    <button onclick="selectCategory('Livraison & Transport')" class="hover:text-amber-400">Livraison & Transport</button>
+    <button onclick="selectCategory('Tech & Apps')" class="hover:text-amber-400">Tech & Apps</button>
+    <button onclick="selectCategory('Maison & Loisirs')" class="hover:text-amber-400">Maison & Loisirs</button>
+  </nav>
+
+  <!-- Contenu principal -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Carrousel Meilleures ventes -->
+    <section class="bg-white p-4 rounded shadow-sm mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Meilleures ventes à <span class="text-red-600">-50%</span></h2>
+        <span class="text-xs text-gray-500">Livraison par code après paiement PayPal</span>
+      </div>
+      <div id="bestSellers" class="flex gap-4 overflow-x-auto pb-2 hide-scroll"></div>
+    </section>
+
+    <!-- Grille catalogue complet -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold" id="gridTitle">Catalogue complet (110 marques)</h2>
+        <span id="resultsCount" class="text-sm text-gray-600">110 résultats</span>
+      </div>
+      <div id="cardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Modale Fiche Produit -->
+  <div id="productModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 relative shadow-2xl">
+      <button onclick="closeProductModal()" class="absolute top-3 right-3 text-gray-500 hover:text-black text-xl">&times;</button>
+      <div class="flex items-center gap-4 mb-4">
+        <div id="modalBadge" class="w-16 h-16 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow"></div>
+        <div>
+          <span class="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded">-50% OFFRE FLASH</span>
+          <h3 id="modalTitle" class="text-xl font-bold mt-1"></h3>
+          <p id="modalCat" class="text-xs text-gray-500"></p>
+        </div>
+      </div>
+
+      <p class="text-sm font-semibold mb-2">Choisissez la valeur faciale :</p>
+      <div class="grid grid-cols-4 gap-2 mb-3">
+        <button onclick="setModalAmount(20)" class="amt-btn border rounded py-1.5 text-sm font-semibold hover:border-amber-500">20 €</button>
+        <button onclick="setModalAmount(50)" class="amt-btn border rounded py-1.5 text-sm font-semibold hover:border-amber-500">50 €</button>
+        <button onclick="setModalAmount(100)" class="amt-btn border rounded py-1.5 text-sm font-semibold hover:border-amber-500">100 €</button>
+        <button onclick="setModalAmount(200)" class="amt-btn border rounded py-1.5 text-sm font-semibold hover:border-amber-500">200 €</button>
+      </div>
+      <div class="mb-4">
+        <label class="text-xs text-gray-600">Ou montant personnalisé (€) :</label>
+        <input type="number" id="customAmount" min="5" max="1000" value="50" oninput="updateModalPrice()" class="w-full border rounded px-3 py-1.5 mt-1 text-sm outline-none focus:border-amber-500">
+      </div>
+
+      <div class="bg-gray-50 p-3 rounded border mb-4 text-sm">
+        <div class="flex justify-between text-gray-500">
+          <span>Valeur de la carte :</span>
+          <span id="modalOriginalPrice" class="line-through">50,00 €</span>
+        </div>
+        <div class="flex justify-between text-red-600 font-semibold">
+          <span>Remise (-50%) :</span>
+          <span id="modalDiscount">-25,00 €</span>
+        </div>
+        <div class="flex justify-between text-lg font-bold mt-1 pt-1 border-t">
+          <span>Total à payer :</span>
+          <span id="modalFinalPrice" class="text-green-700">25,00 €</span>
+        </div>
+      </div>
+
+      <button onclick="addToCartFromModal()" class="w-full amazon-yellow font-bold py-2.5 rounded-full shadow-sm text-sm transition">
+        Ajouter au panier
+      </button>
+    </div>
+  </div>
+
+  <!-- Panier latéral -->
+  <div id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+    <div class="amazon-dark text-white p-4 flex items-center justify-between">
+      <h3 class="font-bold text-lg"><i class="fa-solid fa-cart-shopping mr-2 text-amber-400"></i>Votre Panier</h3>
+      <button onclick="toggleCart()" class="text-2xl leading-none hover:text-amber-400">&times;</button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <div class="p-4 border-t bg-gray-50">
+      <div class="flex justify-between text-sm text-gray-500 mb-1">
+        <span>Valeur totale :</span>
+        <span id="cartOriginalTotal" class="line-through">0,00 €</span>
+      </div>
+      <div class="flex justify-between text-sm text-red-600 font-semibold mb-1">
+        <span>Économies (-50%) :</span>
+        <span id="cartSavings">-0,00 €</span>
+      </div>
+      <div class="flex justify-between text-xl font-bold mb-3 pt-2 border-t">
+        <span>Total à payer :</span>
+        <span id="cartFinalTotal" class="text-green-700">0,00 €</span>
+      </div>
+
+      <button onclick="payWithPayPal()" id="paypalBtn" class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold py-3 rounded-full flex items-center justify-center gap-2 shadow transition">
+        <i class="fa-brands fa-paypal text-lg"></i>
+        <span>Payer via PayPal.me</span>
+      </button>
+
+      <button onclick="confirmManualPayment()" id="confirmPaidBtn" class="hidden w-full mt-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-full text-sm transition">
+        <i class="fa-solid fa-check mr-1"></i> J'ai effectué le paiement PayPal
+      </button>
+      <p class="text-[11px] text-gray-500 text-center mt-2">
+        Redirection sécurisée vers <strong>paypal.me/LilouBisous</strong> avec le montant exact.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modale Mes commandes -->
+  <div id="codesModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg max-w-lg w-full p-6 relative max-h-[80vh] flex flex-col">
+      <button onclick="closeCodesModal()" class="absolute top-3 right-3 text-gray-500 hover:text-black text-xl">&times;</button>
+      <h3 class="text-lg font-bold mb-3"><i class="fa-solid fa-receipt text-amber-500 mr-2"></i>Mes commandes récentes</h3>
+      <div id="savedOrdersList" class="overflow-y-auto space-y-3 flex-1 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-5 py-2.5 rounded-full text-sm shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <script>
+    const PAYPAL_ME_USER = "LilouBisous";
+
+    const brandsData = [
+      // E-commerce (18)
+      { name: "Amazon", cat: "E-commerce", color: "#ff9900" },
+      { name: "Cdiscount", cat: "E-commerce", color: "#0055a4" },
+      { name: "Fnac", cat: "E-commerce", color: "#e1a900" },
+      { name: "Darty", cat: "E-commerce", color: "#d52b1e" },
+      { name: "Boulanger", cat: "E-commerce", color: "#ff6600" },
+      { name: "eBay", cat: "E-commerce", color: "#e53238" },
+      { name: "AliExpress", cat: "E-commerce", color: "#ff4747" },
+      { name: "Rakuten", cat: "E-commerce", color: "#bf0000" },
+      { name: "Rue du Commerce", cat: "E-commerce", color: "#003366" },
+      { name: "La Redoute", cat: "E-commerce", color: "#111111" },
+      { name: "Veepee", cat: "E-commerce", color: "#ec008c" },
+      { name: "Showroomprivé", cat: "E-commerce", color: "#e6007e" },
+      { name: "Etsy", cat: "E-commerce", color: "#f1641e" },
+      { name: "Temu", cat: "E-commerce", color: "#fb7701" },
+      { name: "Shein", cat: "E-commerce", color: "#222222" },
+      { name: "Carrefour", cat: "E-commerce", color: "#004e9e" },
+      { name: "Auchan", cat: "E-commerce", color: "#e2001a" },
+      { name: "E.Leclerc", cat: "E-commerce", color: "#0066cc" },
+      // Gaming (18)
+      { name: "PlayStation Store", cat: "Gaming", color: "#003791" },
+      { name: "Xbox Live", cat: "Gaming", color: "#107c10" },
+      { name: "Nintendo eShop", cat: "Gaming", color: "#e60012" },
+      { name: "Steam", cat: "Gaming", color: "#1b2838" },
+      { name: "Epic Games", cat: "Gaming", color: "#313131" },
+      { name: "Roblox", cat: "Gaming", color: "#000000" },
+      { name: "Fortnite V-Bucks", cat: "Gaming", color: "#2d7ff9" },
+      { name: "Minecraft", cat: "Gaming", color: "#3b8526" },
+      { name: "Battle.net", cat: "Gaming", color: "#00aeff" },
+      { name: "Riot Games", cat: "Gaming", color: "#d13639" },
+      { name: "EA Play", cat: "Gaming", color: "#ff4747" },
+      { name: "Ubisoft", cat: "Gaming", color: "#0070ff" },
+      { name: "VALORANT", cat: "Gaming", color: "#ff4655" },
+      { name: "League of Legends", cat: "Gaming", color: "#0ac8b9" },
+      { name: "PUBG Mobile", cat: "Gaming", color: "#f2a900" },
+      { name: "Free Fire", cat: "Gaming", color: "#ff5a00" },
+      { name: "Genshin Impact", cat: "Gaming", color: "#4a6fa5" },
+      { name: "Micromania", cat: "Gaming", color: "#0055a5" },
+      // Streaming (14)
+      { name: "Netflix", cat: "Streaming", color: "#e50914" },
+      { name: "Spotify", cat: "Streaming", color: "#1db954" },
+      { name: "Disney+", cat: "Streaming", color: "#113ccf" },
+      { name: "Prime Video", cat: "Streaming", color: "#00a8e1" },
+      { name: "Apple TV+", cat: "Streaming", color: "#1d1d1f" },
+      { name: "Canal+", cat: "Streaming", color: "#000000" },
+      { name: "Deezer", cat: "Streaming", color: "#a238ff" },
+      { name: "YouTube Premium", cat: "Streaming", color: "#ff0000" },
+      { name: "Twitch", cat: "Streaming", color: "#9146ff" },
+      { name: "Crunchyroll", cat: "Streaming", color: "#f47521" },
+      { name: "Max (HBO)", cat: "Streaming", color: "#002be7" },
+      { name: "Paramount+", cat: "Streaming", color: "#0064ff" },
+      { name: "Audible", cat: "Streaming", color: "#f8991d" },
+      { name: "Tidal", cat: "Streaming", color: "#111111" },
+      // Mode & Beauté (18)
+      { name: "Zalando", cat: "Mode & Beauté", color: "#ff6900" },
+      { name: "ASOS", cat: "Mode & Beauté", color: "#2d2d2d" },
+      { name: "Nike", cat: "Mode & Beauté", color: "#111111" },
+      { name: "Adidas", cat: "Mode & Beauté", color: "#000000" },
+      { name: "Puma", cat: "Mode & Beauté", color: "#c8102e" },
+      { name: "JD Sports", cat: "Mode & Beauté", color: "#000000" },
+      { name: "Foot Locker", cat: "Mode & Beauté", color: "#cc0000" },
+      { name: "Zara", cat: "Mode & Beauté", color: "#111111" },
+      { name: "H&M", cat: "Mode & Beauté", color: "#e50010" },
+      { name: "Bershka", cat: "Mode & Beauté", color: "#222222" },
+      { name: "Pull&Bear", cat: "Mode & Beauté", color: "#333333" },
+      { name: "Stradivarius", cat: "Mode & Beauté", color: "#2b2b2b" },
+      { name: "Uniqlo", cat: "Mode & Beauté", color: "#ff0000" },
+      { name: "Lacoste", cat: "Mode & Beauté", color: "#004526" },
+      { name: "Sephora", cat: "Mode & Beauté", color: "#000000" },
+      { name: "Nocibé", cat: "Mode & Beauté", color: "#d6006c" },
+      { name: "Marionnaud", cat: "Mode & Beauté", color: "#4a154b" },
+      { name: "Yves Rocher", cat: "Mode & Beauté", color: "#3a7d44" },
+      // Livraison & Transport (14)
+      { name: "Uber Eats", cat: "Livraison & Transport", color: "#06c167" },
+      { name: "Uber", cat: "Livraison & Transport", color: "#000000" },
+      { name: "Deliveroo", cat: "Livraison & Transport", color: "#00ccbc" },
+      { name: "Just Eat", cat: "Livraison & Transport", color: "#ff8000" },
+      { name: "Starbucks", cat: "Livraison & Transport", color: "#00704a" },
+      { name: "McDonald's", cat: "Livraison & Transport", color: "#da291c" },
+      { name: "Burger King", cat: "Livraison & Transport", color: "#d62300" },
+      { name: "KFC", cat: "Livraison & Transport", color: "#e4002b" },
+      { name: "Domino's Pizza", cat: "Livraison & Transport", color: "#006491" },
+      { name: "SNCF Connect", cat: "Livraison & Transport", color: "#82be00" },
+      { name: "Airbnb", cat: "Livraison & Transport", color: "#ff5a5f" },
+      { name: "Booking.com", cat: "Livraison & Transport", color: "#003580" },
+      { name: "FlixBus", cat: "Livraison & Transport", color: "#73d700" },
+      { name: "Bolt", cat: "Livraison & Transport", color: "#34d186" },
+      // Tech & Apps (14)
+      { name: "Apple Store", cat: "Tech & Apps", color: "#555555" },
+      { name: "Google Play", cat: "Tech & Apps", color: "#34a853" },
+      { name: "Microsoft Store", cat: "Tech & Apps", color: "#00a4ef" },
+      { name: "Adobe", cat: "Tech & Apps", color: "#ff0000" },
+      { name: "Canva", cat: "Tech & Apps", color: "#00c4cc" },
+      { name: "NordVPN", cat: "Tech & Apps", color: "#4687ff" },
+      { name: "Discord Nitro", cat: "Tech & Apps", color: "#5865f2" },
+      { name: "Telegram Premium", cat: "Tech & Apps", color: "#26a5e4" },
+      { name: "Dropbox", cat: "Tech & Apps", color: "#0061ff" },
+      { name: "LDLC", cat: "Tech & Apps", color: "#1c4b82" },
+      { name: "Materiel.net", cat: "Tech & Apps", color: "#e85d04" },
+      { name: "Samsung", cat: "Tech & Apps", color: "#1428a0" },
+      { name: "Logitech", cat: "Tech & Apps", color: "#00b8fc" },
+      { name: "Razer", cat: "Tech & Apps", color: "#44d62c" },
+      // Maison & Loisirs (14)
+      { name: "IKEA", cat: "Maison & Loisirs", color: "#0058a3" },
+      { name: "Leroy Merlin", cat: "Maison & Loisirs", color: "#78be20" },
+      { name: "Castorama", cat: "Maison & Loisirs", color: "#0078d7" },
+      { name: "Maisons du Monde", cat: "Maison & Loisirs", color: "#c49a6c" },
+      { name: "Conforama", cat: "Maison & Loisirs", color: "#e30613" },
+      { name: "Decathlon", cat: "Maison & Loisirs", color: "#0082c3" },
+      { name: "Intersport", cat: "Maison & Loisirs", color: "#0033a0" },
+      { name: "Cultura", cat: "Maison & Loisirs", color: "#009ee3" },
+      { name: "Nature & Découvertes", cat: "Maison & Loisirs", color: "#5b7f3b" },
+      { name: "Action", cat: "Maison & Loisirs", color: "#002b7f" },
+      { name: "Gifi", cat: "Maison & Loisirs", color: "#ff1a8c" },
+      { name: "Smyths Toys", cat: "Maison & Loisirs", color: "#e31b23" },
+      { name: "LEGO", cat: "Maison & Loisirs", color: "#d01012" },
+      { name: "Ticketmaster", cat: "Maison & Loisirs", color: "#026cdf" }
+    ];
+
+    let cart = [];
+    let currentProduct = null;
+    let savedOrders = JSON.parse(localStorage.getItem('cardzon_orders') || '[]');
+
+    function formatPrice(n) {
+      return n.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function createCardHTML(brand, idx, isCarousel = false) {
+      const basePrice = 50;
+      const salePrice = basePrice * 0.5;
+      const widthClass = isCarousel ? "min-w-[180px] flex-shrink-0" : "";
+      return `
+        <div onclick="openProductModal(${idx})" class="bg-white rounded-md p-3 shadow-sm cursor-pointer card-hover transition flex flex-col justify-between relative ${widthClass}">
+          <span class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow">-50%</span>
+          <div>
+            <div class="h-24 rounded-md mb-2.5 flex items-center justify-center text-white font-bold text-center px-2 shadow-inner" style="background: linear-gradient(135deg, ${brand.color}, #111827);">
+              <span class="text-sm leading-tight">${brand.name}</span>
+            </div>
+            <p class="text-[11px] text-gray-500">${brand.cat}</p>
+            <h3 class="font-bold text-sm leading-snug line-clamp-1">${brand.name}</h3>
+            <div class="text-amber-400 text-[11px] my-1">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+              <span class="text-gray-500 ml-1">(4.8)</span>
+            </div>
+          </div>
+          <div class="mt-2 pt-2 border-t flex items-baseline justify-between">
+            <div>
+              <span class="text-xs text-gray-400 line-through">${basePrice} €</span>
+              <span class="text-base font-bold text-red-600 ml-1">${salePrice} €</span>
+            </div>
+            <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">Voir</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBestSellers() {
+      const container = document.getElementById('bestSellers');
+      const featured = [0, 18, 19, 20, 21, 36, 37, 50, 68, 82];
+      container.innerHTML = featured.map(i => createCardHTML(brandsData[i], i, true)).join('');
+    }
+
+    function renderGrid(list) {
+      const grid = document.getElementById('cardsGrid');
+      document.getElementById('resultsCount').textContent = `${list.length} résultat${list.length > 1 ? 's' : ''}`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded text-center text-gray-500">Aucune marque trouvée pour cette recherche.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(item => createCardHTML(item.brand, item.idx)).join('');
+    }
+
+    function filterCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cat = document.getElementById('catSelect').value;
+      const filtered = brandsData
+        .map((brand, idx) => ({ brand, idx }))
+        .filter(({ brand }) => (cat === 'all' || brand.cat === cat) && brand.name.toLowerCase().includes(q));
+      document.getElementById('gridTitle').textContent = cat === 'all' ? 'Catalogue complet' : `Catégorie : ${cat}`;
+      renderGrid(filtered);
+    }
+
+    function selectCategory(cat) {
+      document.getElementById('catSelect').value = cat;
+      filterCards();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('catSelect').value = 'all';
+      filterCards();
+    }
+
+    function openProductModal(idx) {
+      currentProduct = brandsData[idx];
+      document.getElementById('modalBadge').style.background = `linear-gradient(135deg, ${currentProduct.color}, #111827)`;
+      document.getElementById('modalBadge').textContent = currentProduct.name.slice(0, 2).toUpperCase();
+      document.getElementById('modalTitle').textContent = `Carte Cadeau ${currentProduct.name}`;
+      document.getElementById('modalCat').textContent = currentProduct.cat;
+      document.getElementById('customAmount').value = 50;
+      updateModalPrice();
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setModalAmount(amt) {
+      document.getElementById('customAmount').value = amt;
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      let val = parseFloat(document.getElementById('customAmount').value) || 0;
+      if (val < 5) val = 5;
+      const discount = val * 0.5;
+      document.getElementById('modalOriginalPrice').textContent = formatPrice(val);
+      document.getElementById('modalDiscount').textContent = '-' + formatPrice(discount);
+      document.getElementById('modalFinalPrice').textContent = formatPrice(discount);
+    }
+
+    function addToCartFromModal() {
+      let val = parseFloat(document.getElementById('customAmount').value) || 50;
+      if (val < 5) val = 5;
+      cart.push({
+        id: Date.now(),
+        name: currentProduct.name,
+        color: currentProduct.color,
+        faceValue: val,
+        price: val * 0.5
+      });
+      updateCartUI();
+      closeProductModal();
+      showToast(`${currentProduct.name} (${val} €) ajouté au panier !`);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cartCount').textContent = cart.length;
+      const container = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center text-gray-500 mt-10"><i class="fa-solid fa-cart-arrow-down text-4xl mb-2 text-gray-300"></i><p>Votre panier est vide.</p></div>`;
+        document.getElementById('cartOriginalTotal').textContent = '0,00 €';
+        document.getElementById('cartSavings').textContent = '-0,00 €';
+        document.getElementById('cartFinalTotal').textContent = '0,00 €';
+        document.getElementById('confirmPaidBtn').classList.add('hidden');
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between bg-white border rounded p-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded flex items-center justify-center text-white font-bold text-xs" style="background:${item.color}">
+              ${item.name.slice(0,2).toUpperCase()}
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">${item.name}</h4>
+              <p class="text-xs text-gray-500">Valeur : ${formatPrice(item.faceValue)} <span class="text-red-600 font-bold">(-50%)</span></p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-green-700 text-sm">${formatPrice(item.price)}</p>
+            <button onclick="removeFromCart(${item.id})" class="text-xs text-red-500 hover:underline">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+
+      const orig = cart.reduce((s, i) => s + i.faceValue, 0);
+      const final = orig * 0.5;
+      document.getElementById('cartOriginalTotal').textContent = formatPrice(orig);
+      document.getElementById('cartSavings').textContent = '-' + formatPrice(final);
+      document.getElementById('cartFinalTotal').textContent = formatPrice(final);
+    }
+
+    function toggleCart() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('translate-x-full');
+    }
+
+    function payWithPayPal() {
+      if (cart.length === 0) {
+        showToast("Ajoutez d'abord une carte au panier.");
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.price, 0).toFixed(2);
+      const url = `https://paypal.me/${PAYPAL_ME_USER}/${total}EUR`;
+      window.open(url, '_blank');
+      document.getElementById('confirmPaidBtn').classList.remove('hidden');
+      showToast("Redirection vers PayPal.me ouverte !");
+    }
+
+    function confirmManualPayment() {
+      if (cart.length === 0) return;
+      const total = cart.reduce((s, i) => s + i.price, 0);
+      const order = {
+        id: 'CMD-' + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString('fr-FR'),
+        total: total,
+        status: 'En attente de vérification PayPal',
+        items: [...cart]
+      };
+      savedOrders.unshift(order);
+      localStorage.setItem('cardzon_orders', JSON.stringify(savedOrders));
+      cart = [];
+      updateCartUI();
+      toggleCart();
+      openCodesModal();
+      showToast("Commande enregistrée !");
+    }
+
+    function openCodesModal() {
+      const list = document.getElementById('savedOrdersList');
+      if (savedOrders.length === 0) {
+        list.innerHTML = `<p class="text-gray-500 text-center py-6">Aucune commande enregistrée pour le moment.</p>`;
+      } else {
+        list.innerHTML = savedOrders.map(o => `
+          <div class="border rounded p-3 bg-gray-50">
+            <div class="flex justify-between font-bold mb-1">
+              <span>${o.id}</span>
+              <span class="text-green-700">${formatPrice(o.total)}</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mb-2">${o.date} • <span class="text-amber-600 font-semibold">${o.status}</span></p>
+            <ul class="text-xs space-y-1">
+              ${o.items.map(i => `<li>• ${i.name} (Valeur ${formatPrice(i.faceValue)})</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+      const m = document.getElementById('codesModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCodesModal() {
+      const m = document.getElementById('codesModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 3000);
+    }
+
+    // Init
+    renderBestSellers();
+    filterCards();
+    updateCartUI();
+  </script>
+</body>
+</html>
